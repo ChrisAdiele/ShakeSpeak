@@ -9,15 +9,14 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.speech.tts.TextToSpeech
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
 import com.griffith.shakespeak.data.SettingsStore
+import com.griffith.shakespeak.speech.Speaker
 import com.griffith.shakespeak.ui.HomeScreen
 import com.griffith.shakespeak.ui.theme.ShakeSpeakTheme
-import java.util.Locale
 import kotlin.math.sqrt
 
 // MainActivity is the home screen, and it listens to the sensor and speaks the phrase, because it owns the state.
@@ -25,6 +24,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
 
     private lateinit var sensorManager: SensorManager
     private var accelerometer: Sensor? = null
+    private lateinit var speaker: Speaker
 
     // x, y and z hold the sensor readings, because the screen redraws when they change.
     private val x = mutableStateOf(0f)
@@ -40,10 +40,6 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private var shakeThreshold = 20f
     // cooldownMs is how long to wait between shakes, because one shake should not speak many times.
     private val cooldownMs = 2000L
-    // tts is the speech engine, and it starts out empty because it is created later.
-    private var tts: TextToSpeech? = null
-    // ttsReady is true when the engine is ready, because speaking too early does nothing
-    private var ttsReady = false
     // activePhrase is the phrase to say, and it is state so the screen updates when it changes.
     private val activePhrase = mutableStateOf("I need help")
 
@@ -59,19 +55,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             sensorAvailable.value = false
         }
 
-        // Start the speech engine, and Android runs this code when it has finished starting.
-        tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                // Set the voice to UK English, and only mark the engine ready if the voice is available.
-                val result = tts?.setLanguage(Locale.UK)
-                if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    // If the voice is missing, write a note in the log instead of crashing.
-                    Log.d("ShakeSpeak", "UK voice not available")
-                } else {
-                    ttsReady = true
-                }
-            }
-        }
+        speaker = Speaker(this)
 
         setContent {
             // Draw the Home screen inside the theme, so every screen shares the same colours.
@@ -110,17 +94,12 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun speakPhrase() {
-        // Speak the active phrase, but only if the engine is ready, otherwise nothing is said.
-        if (ttsReady) {
-            // QUEUE_FLUSH drops anything waiting and says the new phrase now.
-            tts?.speak(activePhrase.value, TextToSpeech.QUEUE_FLUSH, null, "shakespeak")
-        }
+        speaker.speak(activePhrase.value)
     }
 
     // When the screen is closed, stop the speech and free the engine, so it does not keep using memory.
     override fun onDestroy() {
-        tts?.stop()
-        tts?.shutdown()
+        speaker.shutdown()
         super.onDestroy()
     }
 
