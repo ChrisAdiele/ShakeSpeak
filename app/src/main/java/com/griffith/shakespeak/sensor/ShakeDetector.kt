@@ -27,12 +27,15 @@ class ShakeDetector(
     private var lastShakeTime = 0L
     // cooldownMs is how long to wait between shakes, because one shake should not speak many times.
     private val cooldownMs = 2000L
+    private var lastReadingTime = 0L
+    private val readingIntervalMs = 200L
 
-    fun start() {
+    fun start(batterySaver: Boolean) {
         // Listen only if the sensor exists, because not every phone has one.
         accelerometer?.let {
             // Use a medium speed, because a shake does not need fast readings and it saves battery.
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+            val delay = if (batterySaver) SensorManager.SENSOR_DELAY_NORMAL else SensorManager.SENSOR_DELAY_UI
+            sensorManager.registerListener(this, it, delay)
         }
     }
 
@@ -46,12 +49,17 @@ class ShakeDetector(
             val x = event.values[0]
             val y = event.values[1]
             val z = event.values[2]
-            onReading(x, y, z)
+
+            // Get the time since the phone started, so the cooldown can measure the gap between shakes.
+            val now = SystemClock.elapsedRealtime()
+
+            if (now - lastReadingTime >= readingIntervalMs) {
+                lastReadingTime = now
+                onReading(x, y, z)
+            }
 
             // Strength is one number for how hard the phone is pushed, and it is about 9.8 at rest because of gravity.
             val strength = sqrt(x * x + y * y + z * z)
-            // Get the time since the phone started, so the cooldown can measure the gap between shakes.
-            val now = SystemClock.elapsedRealtime()
 
             // The shake only counts if all three checks are true: switch on, strong enough, cooldown over.
             if (enabled && strength > threshold && now - lastShakeTime > cooldownMs) {

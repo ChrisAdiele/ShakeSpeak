@@ -17,7 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,8 +39,8 @@ fun PhrasesScreen(
     onDelete: (Long) -> Unit,
     onUsePhrase: (String) -> Unit
 ) {
-    val typedText = remember { mutableStateOf("") } //for remebering what the user is typing
-    val editingId = remember { mutableStateOf<Long?>(null) }
+    val typedText = rememberSaveable { mutableStateOf("") } //for remebering what the user is typing
+    val editingId = rememberSaveable { mutableStateOf<Long?>(null) }
 
     val context = LocalContext.current // this is to open share and 'No apps found'
     val typeFirstMessage = stringResource(R.string.type_phrase_first)

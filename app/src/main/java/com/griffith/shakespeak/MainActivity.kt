@@ -1,8 +1,12 @@
 package com.griffith.shakespeak
 
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
@@ -55,13 +59,22 @@ class MainActivity : ComponentActivity() {
         // If the phone has none, set sensorAvailable to false, because the screen then shows a message instead of numbers.
         sensorAvailable.value = shakeDetector.available
 
+        shakeOn.value = SettingsStore(this).getShakeOn()
+        shakeDetector.enabled = shakeOn.value
+
         setContent {
             // Draw the Home screen inside the theme, so every screen shares the same colours.
             ShakeSpeakTheme {
                 // Pass in the current values and two actions, because the activity owns the state and the screen only shows it.
                 HomeScreen(
                     x.value, y.value, z.value, sensorAvailable.value,
-                    shakeOn.value, { shakeOn.value = it; shakeDetector.enabled = it }, shakeDetected.value,
+                    shakeOn.value,
+                    { on ->
+                        shakeOn.value = on
+                        shakeDetector.enabled = on
+                        SettingsStore(this).setShakeOn(on)
+                    },
+                    shakeDetected.value,
                     activePhrase.value, { speakPhrase() }
                 )
             }
@@ -78,13 +91,25 @@ class MainActivity : ComponentActivity() {
         // Read the saved phrase, and use "I need help" if nothing is saved yet.
         activePhrase.value = settings.getActivePhrase()
 
-        shakeDetector.start()
+        shakeDetector.start(batteryIsLow())
     }
 
     override fun onPause() {
         super.onPause()
         // Stop listening when the user leaves the screen, so the sensor stops using power.
         shakeDetector.stop()
+    }
+
+    private fun batteryIsLow(): Boolean {
+        val intent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        if (level < 0 || scale <= 0) {
+            return false
+        }
+        val percent = level * 100 / scale
+        Log.d("ShakeSpeak", "Battery $percent%, low = ${percent < 20}")
+        return percent < 20
     }
 
     private fun speakPhrase() {

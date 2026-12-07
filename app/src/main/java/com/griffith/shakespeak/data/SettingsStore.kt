@@ -4,6 +4,7 @@ import android.content.Context
 import com.griffith.shakespeak.KEY_ACTIVE_PHRASE
 import com.griffith.shakespeak.KEY_KEEP_HISTORY
 import com.griffith.shakespeak.KEY_SENSITIVITY
+import com.griffith.shakespeak.KEY_SHAKE_ON
 import com.griffith.shakespeak.PREFS_NAME
 
 class SettingsStore(context: Context) {
@@ -32,5 +33,13 @@ class SettingsStore(context: Context) {
 
     fun setKeepHistory(value: Boolean) {
         prefs.edit().putBoolean(KEY_KEEP_HISTORY, value).apply()
+    }
+
+    fun getShakeOn(): Boolean {
+        return prefs.getBoolean(KEY_SHAKE_ON, true)
+    }
+
+    fun setShakeOn(value: Boolean) {
+        prefs.edit().putBoolean(KEY_SHAKE_ON, value).apply()
     }
 }

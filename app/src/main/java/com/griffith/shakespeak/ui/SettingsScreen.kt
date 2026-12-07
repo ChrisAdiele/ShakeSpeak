@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,7 +43,7 @@ fun SettingsScreen(
     onClearHistory: () -> Unit
 ) {
     val sensitivity =
-        remember { mutableStateOf(savedSensitivity) } //starts at the saved value and remembers where the slider is
+        rememberSaveable { mutableStateOf(savedSensitivity) } //starts at the saved value and remembers where the slider is
     val keepHistory = remember { mutableStateOf(savedKeepHistory) } //remebers if checkbox is checked
     val sliderDescription = stringResource(R.string.shake_sensitivity_slider)
     val checkboxDescription = stringResource(R.string.keep_history_checkbox)
