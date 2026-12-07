@@ -14,6 +14,7 @@ import com.griffith.shakespeak.ui.theme.ShakeSpeakTheme
 class PhrasesActivity : ComponentActivity() {
 
     private lateinit var database: DatabaseManager
+    // phrases holds the list from the database, and it is state so the screen redraws when the list changes.
     private val phrases = mutableStateListOf<Phrase>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,11 +48,13 @@ class PhrasesActivity : ComponentActivity() {
         }
     }
 
+    // Load the phrases in onResume, because it runs every time the screen comes back, so the list is always fresh.
     override fun onResume() {
         super.onResume()
         loadPhrases()
     }
 
+    // loadPhrases refills the list from the database, because the database is the one place that holds the real data.
     private fun loadPhrases() {
         phrases.clear()
         phrases.addAll(database.getAllPhrases())

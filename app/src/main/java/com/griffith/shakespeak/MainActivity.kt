@@ -17,9 +17,10 @@ import com.griffith.shakespeak.speech.Speaker
 import com.griffith.shakespeak.ui.HomeScreen
 import com.griffith.shakespeak.ui.theme.ShakeSpeakTheme
 
-// MainActivity is the home screen, and it listens to the sensor and speaks the phrase, because it owns the state.
+// MainActivity is the home screen, and it connects the helper files together, because it owns the state.
 class MainActivity : ComponentActivity() {
 
+    // lateinit means these three get their value later in onCreate, because they need the Activity to exist first.
     private lateinit var speaker: Speaker
     private lateinit var shakeDetector: ShakeDetector
     private lateinit var database: DatabaseManager
@@ -59,6 +60,7 @@ class MainActivity : ComponentActivity() {
         // If the phone has none, set sensorAvailable to false, because the screen then shows a message instead of numbers.
         sensorAvailable.value = shakeDetector.available
 
+        // Read the saved switch position, because rotating the phone rebuilds the screen and it would reset to on.
         shakeOn.value = SettingsStore(this).getShakeOn()
         shakeDetector.enabled = shakeOn.value
 
@@ -69,6 +71,7 @@ class MainActivity : ComponentActivity() {
                 HomeScreen(
                     x.value, y.value, z.value, sensorAvailable.value,
                     shakeOn.value,
+                    // When the switch changes, update the screen, the detector and the saved setting, because all three must agree.
                     { on ->
                         shakeOn.value = on
                         shakeDetector.enabled = on
@@ -100,6 +103,7 @@ class MainActivity : ComponentActivity() {
         shakeDetector.stop()
     }
 
+    // batteryIsLow reads the battery level, and below 20 percent the app uses the slower sensor speed, because it saves power.
     private fun batteryIsLow(): Boolean {
         val intent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -112,6 +116,7 @@ class MainActivity : ComponentActivity() {
         return percent < 20
     }
 
+    // speakPhrase says the phrase and adds a history row only if the checkbox is ticked, because the user must choose to keep a history.
     private fun speakPhrase() {
         speaker.speak(activePhrase.value)
         if (SettingsStore(this).getKeepHistory()) {

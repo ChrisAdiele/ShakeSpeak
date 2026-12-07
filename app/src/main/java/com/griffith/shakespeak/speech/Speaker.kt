@@ -28,14 +28,16 @@ class Speaker(context: Context) {
         }
     }
 
+    // speak says any text it is given, because MainActivity only passes the text and does not know how speech works.
     fun speak(text: String) {
-        // Speak the active phrase, but only if the engine is ready, otherwise nothing is said.
+        // Speak the text, but only if the engine is ready, otherwise nothing is said.
         if (ttsReady) {
             // QUEUE_FLUSH drops anything waiting and says the new phrase now.
             tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "shakespeak")
         }
     }
 
+    // shutdown stops the voice and frees the engine, because it would keep using memory if we left it running.
     fun shutdown() {
         tts?.stop()
         tts?.shutdown()

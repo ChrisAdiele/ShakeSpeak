@@ -9,6 +9,8 @@ import android.os.SystemClock
 import android.util.Log
 import kotlin.math.sqrt
 
+// ShakeDetector listens to the sensor and tells MainActivity when a shake happens, because MainActivity should not do the maths.
+// onShake and onReading are two actions that MainActivity gives us, because the detector should not know about the screen.
 class ShakeDetector(
     context: Context,
     private val onShake: () -> Unit,
@@ -20,6 +22,7 @@ class ShakeDetector(
     // Get the accelerometer from the manager, because it measures how the phone is moving.
     private val accelerometer: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
+    // available is true if the phone has the sensor, and enabled follows the switch, because shakes are ignored when it is off.
     val available = accelerometer != null
     var enabled = true
     // threshold is how hard a shake must be, and it is a var because the slider changes it.
@@ -33,7 +36,7 @@ class ShakeDetector(
     fun start(batterySaver: Boolean) {
         // Listen only if the sensor exists, because not every phone has one.
         accelerometer?.let {
-            // Use a medium speed, because a shake does not need fast readings and it saves battery.
+            // When the battery is low, use the slower speed, because slower readings use less power.
             val delay = if (batterySaver) SensorManager.SENSOR_DELAY_NORMAL else SensorManager.SENSOR_DELAY_UI
             sensorManager.registerListener(this, it, delay)
         }
@@ -53,6 +56,7 @@ class ShakeDetector(
             // Get the time since the phone started, so the cooldown can measure the gap between shakes.
             val now = SystemClock.elapsedRealtime()
 
+            // Send the numbers to the screen only every 200 ms, so it redraws about 5 times a second instead of about 15.
             if (now - lastReadingTime >= readingIntervalMs) {
                 lastReadingTime = now
                 onReading(x, y, z)

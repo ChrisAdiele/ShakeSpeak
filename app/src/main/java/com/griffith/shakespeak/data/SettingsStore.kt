@@ -7,8 +7,10 @@ import com.griffith.shakespeak.KEY_SENSITIVITY
 import com.griffith.shakespeak.KEY_SHAKE_ON
 import com.griffith.shakespeak.PREFS_NAME
 
+// SettingsStore wraps the notebook, because the three screens can then ask it instead of repeating the same code.
 class SettingsStore(context: Context) {
 
+    // prefs opens the notebook, and MODE_PRIVATE means only this app can read it, because other apps should not see the settings.
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun getSensitivity(): Float {

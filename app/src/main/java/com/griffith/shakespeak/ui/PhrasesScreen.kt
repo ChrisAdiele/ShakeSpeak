@@ -40,6 +40,7 @@ fun PhrasesScreen(
     onUsePhrase: (String) -> Unit
 ) {
     val typedText = rememberSaveable { mutableStateOf("") } //for remebering what the user is typing
+    // editingId is the id of the phrase being edited, and it is null when adding, because the same button does two jobs.
     val editingId = rememberSaveable { mutableStateOf<Long?>(null) }
 
     val context = LocalContext.current // this is to open share and 'No apps found'
