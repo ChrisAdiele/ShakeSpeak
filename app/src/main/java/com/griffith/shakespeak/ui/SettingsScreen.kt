@@ -16,10 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.griffith.shakespeak.R
 import com.griffith.shakespeak.ui.components.ScreenTitle
 
 @Composable
@@ -27,6 +29,8 @@ fun SettingsScreen(phrase: String, savedSensitivity: Float, onSensitivitySaved: 
     val sensitivity =
         remember { mutableStateOf(savedSensitivity) } //starts at the saved value and remembers where the slider is
     val keepHistory = remember { mutableStateOf(false) } //remebers if checkbox is checked
+    val sliderDescription = stringResource(R.string.shake_sensitivity_slider)
+    val checkboxDescription = stringResource(R.string.keep_history_checkbox)
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -36,12 +40,12 @@ fun SettingsScreen(phrase: String, savedSensitivity: Float, onSensitivitySaved: 
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            ScreenTitle("Settings")
-            Text("Current phrase: $phrase")
+            ScreenTitle(stringResource(R.string.settings))
+            Text(stringResource(R.string.current_phrase, phrase))
 
             HorizontalDivider()
 
-            Text("Shake sensitivity")
+            Text(stringResource(R.string.shake_sensitivity))
             // slider moves in whole numbers and saved in sensitivity
             Slider(
                 value = sensitivity.value,
@@ -49,10 +53,10 @@ fun SettingsScreen(phrase: String, savedSensitivity: Float, onSensitivitySaved: 
                 onValueChangeFinished = { onSensitivitySaved(sensitivity.value) },
                 valueRange = 1f..10f,
                 steps = 8,
-                modifier = Modifier.semantics { contentDescription = "Shake sensitivity slider" }
+                modifier = Modifier.semantics { contentDescription = sliderDescription }
             )
             //shows slider number and turns decimal to whole number
-            Text("Value: ${sensitivity.value.toInt()}")
+            Text(stringResource(R.string.value_label, sensitivity.value.toInt()))
 
             HorizontalDivider()
 
@@ -62,9 +66,9 @@ fun SettingsScreen(phrase: String, savedSensitivity: Float, onSensitivitySaved: 
                     onCheckedChange = {
                         keepHistory.value = it
                     }, //ticked = true and saved in keepHistory
-                    modifier = Modifier.semantics { contentDescription = "Keep a history checkbox" }
+                    modifier = Modifier.semantics { contentDescription = checkboxDescription }
                 )
-                Text("Keep a history")
+                Text(stringResource(R.string.keep_history))
             }
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.griffith.shakespeak.EXTRA_PHRASE
 import com.griffith.shakespeak.PhrasesActivity
+import com.griffith.shakespeak.R
 import com.griffith.shakespeak.SettingsActivity
 import com.griffith.shakespeak.ui.components.ScreenTitle
 
@@ -36,6 +38,7 @@ fun HomeScreen(
 )  {
     // the Switch state now lives in MainActivity
     val context = LocalContext.current // this is to open another screen
+    val switchDescription = stringResource(R.string.shake_detection_switch)
 
     //background styling
     Surface(modifier = Modifier.fillMaxSize()) {
@@ -49,8 +52,8 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            ScreenTitle("ShakeSpeak")
-            Text("Active phrase:")
+            ScreenTitle(stringResource(R.string.home_title))
+            Text(stringResource(R.string.active_phrase_label))
             Text("\"$activePhrase\"", fontSize = 32.sp, fontWeight = FontWeight.Medium)
 
             //this puts the label and on and off switch side by side
@@ -59,11 +62,11 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Shake detection")
+                Text(stringResource(R.string.shake_detection))
                 Switch(
                     checked = shakeOn,
                     onCheckedChange = onShakeOnChange,
-                    modifier = Modifier.semantics { contentDescription = "Shake detection switch" }
+                    modifier = Modifier.semantics { contentDescription = switchDescription }
                 )
             }
             //Speak now button
@@ -73,16 +76,16 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .height(72.dp)
             ) {
-                Text("Speak now", fontSize = 24.sp)
+                Text(stringResource(R.string.speak_now), fontSize = 24.sp)
             }
             // live sensor readout (shows the accelerometer working)
             if (sensorAvailable) {
                 Text("x: ${"%.2f".format(x)}  y: ${"%.2f".format(y)}  z: ${"%.2f".format(z)}")
             } else {
-                Text("No accelerometer on this device")
+                Text(stringResource(R.string.no_accelerometer))
             }
             if (shakeDetected) {
-                Text("Shake detected!")
+                Text(stringResource(R.string.shake_detected))
             }
             //  Phrases  button
             Button(onClick = {
@@ -91,7 +94,7 @@ fun HomeScreen(
                 intent.putExtra(EXTRA_PHRASE, activePhrase)  // put the phrase in the envelope
                 context.startActivity(intent)
             }) {
-                Text("Phrases")
+                Text(stringResource(R.string.phrases))
             }
 
             //Settings button
@@ -101,7 +104,7 @@ fun HomeScreen(
                 intent.putExtra(EXTRA_PHRASE, activePhrase)
                 context.startActivity(intent)
             }) {
-                Text("Settings")
+                Text(stringResource(R.string.settings))
             }
         }
     }
