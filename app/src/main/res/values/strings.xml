@@ -32,4 +32,7 @@
     <string name="save_changes">Save changes</string>
     <string name="edit_description">Edit %1$s</string>
     <string name="delete_description">Delete %1$s</string>
+    <string name="history_title">History (last 10)</string>
+    <string name="no_history">No history yet</string>
+    <string name="clear_history">Clear history</string>
 </resources>

@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Slider
@@ -22,21 +25,35 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.shakespeak.R
+import com.griffith.shakespeak.data.HistoryItem
 import com.griffith.shakespeak.ui.components.ScreenTitle
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
-fun SettingsScreen(phrase: String, savedSensitivity: Float, onSensitivitySaved: (Float) -> Unit) {
+fun SettingsScreen(
+    phrase: String,
+    savedSensitivity: Float,
+    onSensitivitySaved: (Float) -> Unit,
+    savedKeepHistory: Boolean,
+    onKeepHistoryChange: (Boolean) -> Unit,
+    history: List<HistoryItem>,
+    onClearHistory: () -> Unit
+) {
     val sensitivity =
         remember { mutableStateOf(savedSensitivity) } //starts at the saved value and remembers where the slider is
-    val keepHistory = remember { mutableStateOf(false) } //remebers if checkbox is checked
+    val keepHistory = remember { mutableStateOf(savedKeepHistory) } //remebers if checkbox is checked
     val sliderDescription = stringResource(R.string.shake_sensitivity_slider)
     val checkboxDescription = stringResource(R.string.keep_history_checkbox)
+    val timeFormat = remember { SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()) }
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -65,10 +82,25 @@ fun SettingsScreen(phrase: String, savedSensitivity: Float, onSensitivitySaved: 
                     checked = keepHistory.value,
                     onCheckedChange = {
                         keepHistory.value = it
+                        onKeepHistoryChange(it)
                     }, //ticked = true and saved in keepHistory
                     modifier = Modifier.semantics { contentDescription = checkboxDescription }
                 )
                 Text(stringResource(R.string.keep_history))
+            }
+
+            HorizontalDivider()
+
+            Text(stringResource(R.string.history_title))
+            if (history.isEmpty()) {
+                Text(stringResource(R.string.no_history))
+            } else {
+                for (item in history) {
+                    Text("${timeFormat.format(Date(item.time))}  -  ${item.phrase}")
+                }
+            }
+            Button(onClick = onClearHistory) {
+                Text(stringResource(R.string.clear_history))
             }
         }
     }
@@ -78,5 +110,13 @@ fun SettingsScreen(phrase: String, savedSensitivity: Float, onSensitivitySaved: 
 @Preview(showBackground = true)
 @Composable
 fun SettingsScreenPreview() {
-    SettingsScreen("I need help", 5f) {}
+    SettingsScreen(
+        phrase = "I need help",
+        savedSensitivity = 5f,
+        onSensitivitySaved = {},
+        savedKeepHistory = false,
+        onKeepHistoryChange = {},
+        history = listOf(HistoryItem("I need help", 0L)),
+        onClearHistory = {}
+    )
 }

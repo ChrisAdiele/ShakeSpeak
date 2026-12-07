@@ -6,6 +6,7 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
+import com.griffith.shakespeak.data.DatabaseManager
 import com.griffith.shakespeak.data.SettingsStore
 import com.griffith.shakespeak.sensor.ShakeDetector
 import com.griffith.shakespeak.speech.Speaker
@@ -17,6 +18,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
     private lateinit var shakeDetector: ShakeDetector
+    private lateinit var database: DatabaseManager
 
     // x, y and z hold the sensor readings, because the screen redraws when they change.
     private val x = mutableStateOf(0f)
@@ -34,6 +36,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         speaker = Speaker(this)
+        database = DatabaseManager(this)
 
         shakeDetector = ShakeDetector(
             this,
@@ -86,11 +89,15 @@ class MainActivity : ComponentActivity() {
 
     private fun speakPhrase() {
         speaker.speak(activePhrase.value)
+        if (SettingsStore(this).getKeepHistory()) {
+            database.addHistory(activePhrase.value)
+        }
     }
 
     // When the screen is closed, stop the speech and free the engine, so it does not keep using memory.
     override fun onDestroy() {
         speaker.shutdown()
+        database.close()
         super.onDestroy()
     }
 }

@@ -2,6 +2,7 @@ package com.griffith.shakespeak.data
 
 import android.content.Context
 import com.griffith.shakespeak.KEY_ACTIVE_PHRASE
+import com.griffith.shakespeak.KEY_KEEP_HISTORY
 import com.griffith.shakespeak.KEY_SENSITIVITY
 import com.griffith.shakespeak.PREFS_NAME
 
@@ -23,5 +24,13 @@ class SettingsStore(context: Context) {
 
     fun setActivePhrase(phrase: String) {
         prefs.edit().putString(KEY_ACTIVE_PHRASE, phrase).apply()
+    }
+
+    fun getKeepHistory(): Boolean {
+        return prefs.getBoolean(KEY_KEEP_HISTORY, false)
+    }
+
+    fun setKeepHistory(value: Boolean) {
+        prefs.edit().putBoolean(KEY_KEEP_HISTORY, value).apply()
     }
 }
