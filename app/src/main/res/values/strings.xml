@@ -27,4 +27,9 @@
     <string name="value_label">Value: %1$d</string>
     <string name="keep_history">Keep a history</string>
     <string name="keep_history_checkbox">Keep a history checkbox</string>
+    <string name="edit_phrase">Edit</string>
+    <string name="delete_phrase">Delete</string>
+    <string name="save_changes">Save changes</string>
+    <string name="edit_description">Edit %1$s</string>
+    <string name="delete_description">Delete %1$s</string>
 </resources>

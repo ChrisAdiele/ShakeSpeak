@@ -16,7 +16,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -28,13 +27,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.shakespeak.R
+import com.griffith.shakespeak.data.Phrase
 import com.griffith.shakespeak.ui.components.ScreenTitle
 
 @Composable
-fun PhrasesScreen(phrase: String, onUsePhrase: (String) -> Unit) {
+fun PhrasesScreen(
+    phrase: String,
+    phrases: List<Phrase>,
+    onAdd: (String) -> Unit,
+    onEdit: (Long, String) -> Unit,
+    onDelete: (Long) -> Unit,
+    onUsePhrase: (String) -> Unit
+) {
     val typedText = remember { mutableStateOf("") } //for remebering what the user is typing
+    val editingId = remember { mutableStateOf<Long?>(null) }
 
-    val phrases = remember { mutableStateListOf("I need help") } //the list of phrases
     val context = LocalContext.current // this is to open share and 'No apps found'
     val typeFirstMessage = stringResource(R.string.type_phrase_first)
     val tooLongMessage = stringResource(R.string.phrase_too_long)
@@ -71,12 +78,22 @@ fun PhrasesScreen(phrase: String, onUsePhrase: (String) -> Unit) {
                 } else if (text.length > 100) {
                     Toast.makeText(context, tooLongMessage, Toast.LENGTH_SHORT).show()
                 } else {
-                    // Only a valid phrase is added to the list, and then the box is cleared.
-                    phrases.add(text)
+                    // Only a valid phrase is saved, and then the box is cleared.
+                    val id = editingId.value
+                    if (id == null) {
+                        onAdd(text)
+                    } else {
+                        onEdit(id, text)
+                        editingId.value = null
+                    }
                     typedText.value = ""
                 }
             }) {
-                Text(stringResource(R.string.add_phrase))
+                Text(
+                    stringResource(
+                        if (editingId.value == null) R.string.add_phrase else R.string.save_changes
+                    )
+                )
             }
 
             //Share Button
@@ -100,21 +117,39 @@ fun PhrasesScreen(phrase: String, onUsePhrase: (String) -> Unit) {
             HorizontalDivider()
 
             for (item in phrases) {
-                // Make one row for every phrase, with the text on the left and a button on the right.
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("- $item")
-                    val useDescription = stringResource(R.string.use_phrase_description, item)
-                    // The label for screen readers includes the phrase, so each button sounds different.
-                    Button(onClick = {
-                        // Tapping the button saves this phrase as the active one and shows a short message.
-                        onUsePhrase(item)
-                        Toast.makeText(context, activeSetMessage, Toast.LENGTH_SHORT).show()
-                    }, modifier = Modifier.semantics { contentDescription = useDescription }) {
-                        Text(stringResource(R.string.use_this_phrase))
+                // Make one block for every phrase, with the text on top and the buttons below it.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("- ${item.text}")
+                    val useDescription = stringResource(R.string.use_phrase_description, item.text)
+                    val editDescription = stringResource(R.string.edit_description, item.text)
+                    val deleteDescription = stringResource(R.string.delete_description, item.text)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // The label for screen readers includes the phrase, so each button sounds different.
+                        Button(onClick = {
+                            // Tapping the button saves this phrase as the active one and shows a short message.
+                            onUsePhrase(item.text)
+                            Toast.makeText(context, activeSetMessage, Toast.LENGTH_SHORT).show()
+                        }, modifier = Modifier.semantics { contentDescription = useDescription }) {
+                            Text(stringResource(R.string.use_this_phrase))
+                        }
+                        Button(onClick = {
+                            editingId.value = item.id
+                            typedText.value = item.text
+                        }, modifier = Modifier.semantics { contentDescription = editDescription }) {
+                            Text(stringResource(R.string.edit_phrase))
+                        }
+                        Button(onClick = {
+                            onDelete(item.id)
+                            if (editingId.value == item.id) {
+                                editingId.value = null
+                                typedText.value = ""
+                            }
+                        }, modifier = Modifier.semantics { contentDescription = deleteDescription }) {
+                            Text(stringResource(R.string.delete_phrase))
+                        }
                     }
                 }
             }
@@ -125,5 +160,5 @@ fun PhrasesScreen(phrase: String, onUsePhrase: (String) -> Unit) {
 @Preview(showBackground = true)
 @Composable
 fun PhrasesScreenPreview() {
-    PhrasesScreen("I need help") {}
+    PhrasesScreen("I need help", listOf(Phrase(1, "I need help")), {}, { _, _ -> }, {}, {})
 }
