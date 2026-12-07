@@ -33,12 +33,12 @@ class SettingsActivity : ComponentActivity() {
         // Open the notebook where the settings are saved.
         val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
         // Read the saved sensitivity once, before the screen is drawn, because reading storage should not happen inside a composable.
-        val saved = prefs.getFloat("sensitivity", 5f)
+        val saved = prefs.getFloat(KEY_SENSITIVITY, 5f)
         setContent {
             ShakeSpeakTheme {
                 SettingsScreen(phrase, saved) { value ->
                     // When the screen gives a new value,write it in the notebook with edit, putFloat and apply.
-                    prefs.edit().putFloat("sensitivity", value).apply()
+                    prefs.edit().putFloat(KEY_SENSITIVITY, value).apply()
                 }
             }
         }

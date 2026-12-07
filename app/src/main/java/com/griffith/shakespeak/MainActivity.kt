@@ -19,11 +19,6 @@ import com.griffith.shakespeak.ui.theme.ShakeSpeakTheme
 import java.util.Locale
 import kotlin.math.sqrt
 
-// EXTRA_PHRASE is the label on the envelope, because the other screen uses it to find the phrase.
-// PREFS_NAME is the name of the notebook, because all three screens must use the same name.
-const val EXTRA_PHRASE = "phrase"
-const val PREFS_NAME = "shakespeak_prefs"
-
 // MainActivity is the home screen, and it listens to the sensor and speaks the phrase, because it owns the state.
 class MainActivity : ComponentActivity(), SensorEventListener {
 
@@ -95,11 +90,11 @@ class MainActivity : ComponentActivity(), SensorEventListener {
 
         // Read the saved settings here, because onResume runs every time the screen comes back, so changes are picked up.
         val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-        val sensitivity = prefs.getFloat("sensitivity", 5f)
+        val sensitivity = prefs.getFloat(KEY_SENSITIVITY, 5f)
         // Higher sensitivity makes the threshold lower, so a lighter shake counts.
         shakeThreshold = 28f - 1.6f * sensitivity
         // Read the saved phrase, and use "I need help" if nothing is saved yet.
-        activePhrase.value = prefs.getString("active_phrase", "I need help") ?: "I need help"
+        activePhrase.value = prefs.getString(KEY_ACTIVE_PHRASE, "I need help") ?: "I need help"
 
         // Listen only if the sensor exists, because not every phone has one.
         accelerometer?.let {

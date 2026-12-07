@@ -41,9 +41,9 @@ class PhrasesActivity : ComponentActivity() {
         setContent {
             ShakeSpeakTheme {
                 PhrasesScreen(phrase) { chosen ->
-                    // Save the chosen phrase in the notebook under "active_phrase", because Home reads it in onResume.
+                    // Save the chosen phrase in the notebook under KEY_ACTIVE_PHRASE, because Home reads it in onResume.
                     getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                        .edit().putString("active_phrase", chosen).apply()
+                        .edit().putString(KEY_ACTIVE_PHRASE, chosen).apply()
                 }
             }
         }
