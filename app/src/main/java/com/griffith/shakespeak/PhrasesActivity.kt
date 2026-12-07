@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.griffith.shakespeak.data.SettingsStore
 import com.griffith.shakespeak.ui.components.ScreenTitle
 
 //opens the envelope home sent
@@ -42,8 +43,7 @@ class PhrasesActivity : ComponentActivity() {
             ShakeSpeakTheme {
                 PhrasesScreen(phrase) { chosen ->
                     // Save the chosen phrase in the notebook under KEY_ACTIVE_PHRASE, because Home reads it in onResume.
-                    getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                        .edit().putString(KEY_ACTIVE_PHRASE, chosen).apply()
+                    SettingsStore(this).setActivePhrase(chosen)
                 }
             }
         }

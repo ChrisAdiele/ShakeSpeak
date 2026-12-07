@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.griffith.shakespeak.data.SettingsStore
 import com.griffith.shakespeak.ui.components.ScreenTitle
 
 class SettingsActivity : ComponentActivity() {
@@ -31,14 +32,14 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val phrase = intent.getStringExtra(EXTRA_PHRASE) ?: "No phrase"
         // Open the notebook where the settings are saved.
-        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        val settings = SettingsStore(this)
         // Read the saved sensitivity once, before the screen is drawn, because reading storage should not happen inside a composable.
-        val saved = prefs.getFloat(KEY_SENSITIVITY, 5f)
+        val saved = settings.getSensitivity()
         setContent {
             ShakeSpeakTheme {
                 SettingsScreen(phrase, saved) { value ->
                     // When the screen gives a new value,write it in the notebook with edit, putFloat and apply.
-                    prefs.edit().putFloat(KEY_SENSITIVITY, value).apply()
+                    settings.setSensitivity(value)
                 }
             }
         }

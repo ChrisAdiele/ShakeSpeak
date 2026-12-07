@@ -14,6 +14,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
+import com.griffith.shakespeak.data.SettingsStore
 import com.griffith.shakespeak.ui.HomeScreen
 import com.griffith.shakespeak.ui.theme.ShakeSpeakTheme
 import java.util.Locale
@@ -89,12 +90,11 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         super.onResume()
 
         // Read the saved settings here, because onResume runs every time the screen comes back, so changes are picked up.
-        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-        val sensitivity = prefs.getFloat(KEY_SENSITIVITY, 5f)
+        val settings = SettingsStore(this)
         // Higher sensitivity makes the threshold lower, so a lighter shake counts.
-        shakeThreshold = 28f - 1.6f * sensitivity
+        shakeThreshold = 28f - 1.6f * settings.getSensitivity()
         // Read the saved phrase, and use "I need help" if nothing is saved yet.
-        activePhrase.value = prefs.getString(KEY_ACTIVE_PHRASE, "I need help") ?: "I need help"
+        activePhrase.value = settings.getActivePhrase()
 
         // Listen only if the sensor exists, because not every phone has one.
         accelerometer?.let {
